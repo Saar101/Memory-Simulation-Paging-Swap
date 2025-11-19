@@ -1,0 +1,104 @@
+# Memory Simulation (Paging & Swap) – OS Assignment
+
+A simplified simulation of a **paged virtual memory system**, implementing loading, storing, page faults, frame allocation, swapping, and permission checks.  
+This project was created for an Operating Systems / Memory Management assignment.
+
+The simulator mimics how an OS manages memory pages using **page tables**, **swap file**, and **main memory frames**, while handling read/write operations at specific addresses.
+
+---
+
+## Project Structure
+
+├── mem_sim.cpp       # Core implementation of the memory simulator  
+├── mem_sim.h         # Page table & simulator structures + API  
+├── main.c            # Test program that exercises the simulator  
+└── run_me.sh         # Build & run script
+
+---
+
+## Features
+
+- Simulates **paged memory system**:
+  - PAGE_SIZE = 8 bytes
+  - NUM_OF_PAGES = 25
+  - MEMORY_SIZE = 40 bytes (5 frames)
+  - SWAP_SIZE = 200 bytes
+
+- Maintains a **page table** with:
+  - V – Valid bit
+  - D – Dirty bit
+  - P – Permission bit (text segment = read-only)
+  - frame_swap – either memory frame number or swap offset
+
+- Implements:
+  - Loading a page into memory (load())
+  - Writing into pages (store())
+  - Page replacement when memory is full
+  - Storing dirty pages back into swap
+  - Loading text pages from the executable file
+  - Initializing data/heap/stack pages
+  - Circular frame allocation (simple FIFO)
+
+- Includes printing tools:
+  - Physical memory
+  - Swap file
+  - Page table
+
+---
+
+## How to Compile & Run
+
+### Using the included script:
+
+chmod +x run_me.sh  
+./run_me.sh
+
+### Manually:
+
+gcc -Wall main.c mem_sim.cpp -o mem_sim  
+./mem_sim
+
+---
+
+## Example Behavior
+
+main.c demonstrates:
+
+- Loading multiple addresses
+- Triggering page faults
+- Writing to pages (data segment only)
+- Storing dirty pages
+- Page eviction when frames run out
+- Swap-in / swap-out operations
+- Final print of:
+  - Physical memory
+  - Swap content
+  - Page table
+
+---
+
+## API Overview
+
+sim_database* init_system(char exe_file[], char swap_file[], int text, int data, int bss);  
+char load(sim_database* mem, int address);  
+void store(sim_database* mem, int address, char value);  
+void print_memory(sim_database* mem);  
+void print_swap(sim_database* mem);  
+void print_page_table(sim_database* mem);  
+void clear_system(sim_database* mem);
+
+---
+
+## Notes
+
+- Text segment pages are read-only, enforced by P = 1.
+- Dirty pages (D=1) are written back to swap during eviction.
+- Frame allocation uses a round-robin next_free_frame pointer.
+- Swap file is initialized to '0' characters for readability.
+
+---
+
+## Author
+
+Project created as coursework for an Operating Systems / Virtual Memory module.  
+Uploaded to GitHub for educational and reference purposes.
